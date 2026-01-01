@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>미로 찾기 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+            transform: translateX(-5px);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .info-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .game-canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #gameCanvas {
+            border: 4px solid #667eea;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            margin: 5px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .new-game-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .new-game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions li {
+            padding: 5px 0;
+            color: #666;
+        }
+
+        .instructions li::before {
+            content: "🎮 ";
+            margin-right: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .modal .btn {
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-btn" onclick="location.href='index.html'">← 게임 허브로 돌아가기</button>
+        
+        <h1>🏃‍♂️ 미로 찾기</h1>
+
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">레벨</div>
+                <div class="info-value" id="level">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">수집한 별</div>
+                <div class="info-value" id="starsCollected">0 / 3</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">이동 횟수</div>
+                <div class="info-value" id="moves">0</div>
+            </div>
+        </div>
+
+        <div class="game-canvas-container">
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+        </div>
+
+        <div class="controls">
+            <button class="btn new-game-btn" onclick="newGame()">🎮 새 게임</button>
+        </div>
+
+        <div class="instructions">
+            <h3>게임 방법</h3>
+            <ul>
+                <li>화살표 키 (↑ ↓ ← →)로 파란색 플레이어를 움직이세요</li>
+                <li>별(⭐) 3개를 모두 모으세요</li>
+                <li>별을 다 모으면 출구(🚪)가 열립니다</li>
+                <li>검은색 벽을 피해서 이동하세요</li>
+                <li>레벨을 클리어하면 더 어려운 미로가 나타납니다!</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 승리 모달 -->
+    <div id="winModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 축하합니다!</h2>
+            <p id="winMessage">레벨을 클리어했습니다!</p>
+            <button class="btn new-game-btn" onclick="nextLevel()">다음 레벨 →</button>
+            <button class="btn new-game-btn" onclick="closeModal()">계속 플레이</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const CELL_SIZE = 40;
+        const COLS = 15;
+        const ROWS = 15;
+
+        let level = 1;
+        let moves = 0;
+        let player = { x: 1, y: 1 };
+        let exit = { x: COLS - 2, y: ROWS - 2 };
+        let stars = [];
+        let starsCollected = 0;
+        let totalStars = 3;
+        let maze = [];
+
+        function initMaze() {
+            // 미로 초기화
+            maze = Array(ROWS).fill().map(() => Array(COLS).fill(1));
+            
+            // 재귀적 백트래킹으로 미로 생성
+            generateMaze(1, 1);
+            
+            // 시작점과 끝점 확보
+            maze[1][1] = 0;
+            maze[ROWS-2][COLS-2] = 0;
+            
+            // 별 배치
+            placeStars();
+        }
+
+        function generateMaze(x, y) {
+            const directions = [
+                [0, -2], [2, 0], [0, 2], [-2, 0]
+            ].sort(() => Math.random() - 0.5);
+
+            maze[y][x] = 0;
+
+            for (let [dx, dy] of directions) {
+                const newX = x + dx;
+                const newY = y + dy;
+                
+                if (newX > 0 && newX < COLS - 1 && newY > 0 && newY < ROWS - 1 && maze[newY][newX] === 1) {
+                    maze[y + dy/2][x + dx/2] = 0;
+                    generateMaze(newX, newY);
+                }
+            }
+        }
+
+        function placeStars() {
+            stars = [];
+            let placed = 0;
+            
+            while (placed < totalStars) {
+                const x = Math.floor(Math.random() * (COLS - 2)) + 1;
+                const y = Math.floor(Math.random() * (ROWS - 2)) + 1;
+                
+                if (maze[y][x] === 0 && !(x === player.x && y === player.y) && !(x === exit.x && y === exit.y)) {
+                    let tooClose = false;
+                    for (let star of stars) {
+                        if (Math.abs(star.x - x) < 3 && Math.abs(star.y - y) < 3) {
+                            tooClose = true;
+                            break;
+                        }
+                    }
+                    if (!tooClose) {
+                        stars.push({ x, y, collected: false });
+                        placed++;
+                    }
+                }
+            }
+        }
+
+        function drawMaze() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 미로 그리기
+            for (let y = 0; y < ROWS; y++) {
+                for (let x = 0; x < COLS; x++) {
+                    if (maze[y][x] === 1) {
+                        ctx.fillStyle = '#2c3e50';
+                        ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                        ctx.strokeStyle = '#34495e';
+                        ctx.strokeRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                    } else {
+                        ctx.fillStyle = '#ecf0f1';
+                        ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                    }
+                }
+            }
+
+            // 별 그리기
+            ctx.font = '30px Arial';
+            for (let star of stars) {
+                if (!star.collected) {
+                    ctx.fillText('⭐', star.x * CELL_SIZE + 5, star.y * CELL_SIZE + 30);
+                }
+            }
+
+            // 출구 그리기
+            if (starsCollected === totalStars) {
+                ctx.fillText('🚪', exit.x * CELL_SIZE + 5, exit.y * CELL_SIZE + 30);
+            } else {
+                ctx.fillStyle = '#95a5a6';
+                ctx.fillRect(exit.x * CELL_SIZE, exit.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                ctx.fillText('🔒', exit.x * CELL_SIZE + 5, exit.y * CELL_SIZE + 30);
+            }
+
+            // 플레이어 그리기
+            ctx.fillStyle = '#3498db';
+            ctx.beginPath();
+            ctx.arc(
+                player.x * CELL_SIZE + CELL_SIZE / 2,
+                player.y * CELL_SIZE + CELL_SIZE / 2,
+                CELL_SIZE / 2 - 5,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            
+            // 플레이어 눈 그리기
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(player.x * CELL_SIZE + 15, player.y * CELL_SIZE + 15, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(player.x * CELL_SIZE + 25, player.y * CELL_SIZE + 15, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function movePlayer(dx, dy) {
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+
+            if (newX >= 0 && newX < COLS && newY >= 0 && newY < ROWS && maze[newY][newX] === 0) {
+                player.x = newX;
+                player.y = newY;
+                moves++;
+                document.getElementById('moves').textContent = moves;
+
+                // 별 수집 체크
+                for (let star of stars) {
+                    if (!star.collected && star.x === player.x && star.y === player.y) {
+                        star.collected = true;
+                        starsCollected++;
+                        document.getElementById('starsCollected').textContent = 
+                            starsCollected + ' / ' + totalStars;
+                    }
+                }
+
+                // 출구 도달 체크
+                if (player.x === exit.x && player.y === exit.y && starsCollected === totalStars) {
+                    showWinModal();
+                }
+
+                drawMaze();
+            }
+        }
+
+        function showWinModal() {
+            const modal = document.getElementById('winModal');
+            const message = document.getElementById('winMessage');
+            message.textContent = `레벨 ${level} 클리어! ${moves}번 만에 완료했습니다!`;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('winModal').style.display = 'none';
+        }
+
+        function nextLevel() {
+            level++;
+            document.getElementById('level').textContent = level;
+            totalStars = Math.min(3 + Math.floor(level / 2), 7);
+            closeModal();
+            newGame();
+        }
+
+        function newGame() {
+            player = { x: 1, y: 1 };
+            exit = { x: COLS - 2, y: ROWS - 2 };
+            moves = 0;
+            starsCollected = 0;
+            
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('starsCollected').textContent = '0 / ' + totalStars;
+            
+            initMaze();
+            drawMaze();
+        }
+
+        // 키보드 컨트롤
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp':
+                    e.preventDefault();
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+
+        // 게임 시작
+        newGame();
+    </script>
+</body>
+</html>
