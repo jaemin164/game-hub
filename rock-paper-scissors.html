@@ -1,10 +1,32 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>가위바위보 게임</title>
+    <title>RPS Elite - Premium Arcade</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --accent-primary: #007AFF;
+            --accent-secondary: #5E5CE6;
+            --gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            --font-main: 'Inter', -apple-system, sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+            --glass-blur: 20px;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,61 +34,125 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: var(--font-main);
+            background: var(--bg-color);
+            color: var(--text-primary);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 40px 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Background Effect */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            background: var(--gradient);
+            filter: blur(150px);
+            opacity: 0.1;
+            border-radius: 50%;
+            animation: pulse 20s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                transform: translate(-100px, -100px) scale(1);
+            }
+
+            to {
+                transform: translate(100px, 100px) scale(1.2);
+            }
         }
 
         .container {
-            background: white;
-            border-radius: 30px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            max-width: 600px;
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--card-border);
+            border-radius: 40px;
+            padding: 60px;
+            max-width: 700px;
             width: 100%;
-            animation: slideIn 0.5s ease-out;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
 
-        h1 {
-            text-align: center;
-            color: #667eea;
-            margin-bottom: 30px;
-            font-size: 2.5em;
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .back-btn {
-            background: #f0f0f0;
-            border: none;
-            padding: 10px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 12px 24px;
             border-radius: 20px;
             cursor: pointer;
-            margin-bottom: 20px;
-            font-size: 16px;
+            margin-bottom: 40px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
             transition: all 0.3s ease;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .back-btn:hover {
-            background: #e0e0e0;
+            background: rgba(255, 255, 255, 0.1);
             transform: translateX(-5px);
+        }
+
+        .choice-btn img,
+        .choice-icon img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        h1 {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: 40px;
+            letter-spacing: -0.04em;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
         }
 
         .score-board {
             display: flex;
             justify-content: space-around;
-            margin-bottom: 40px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 20px;
-            border-radius: 20px;
-            color: white;
+            margin-bottom: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 32px;
+            border-radius: 32px;
+            border: 1px solid var(--card-border);
         }
 
         .score-item {
@@ -74,200 +160,288 @@
         }
 
         .score-label {
-            font-size: 14px;
-            opacity: 0.9;
-            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+            font-weight: 600;
         }
 
         .score-value {
-            font-size: 32px;
-            font-weight: bold;
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            font-weight: 700;
         }
 
         .game-area {
             text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .game-area h2 {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
             margin-bottom: 30px;
+            color: var(--text-secondary);
         }
 
         .choices {
             display: flex;
             justify-content: center;
-            gap: 20px;
-            margin-bottom: 30px;
+            gap: 30px;
+            margin-bottom: 40px;
         }
 
         .choice-btn {
-            width: 120px;
-            height: 120px;
-            border: 4px solid #667eea;
-            border-radius: 20px;
-            background: white;
-            font-size: 50px;
+            width: 140px;
+            height: 140px;
+            border: 1px solid var(--card-border);
+            border-radius: 32px;
+            background: var(--card-bg);
+            font-size: 4rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
+            overflow: hidden;
         }
 
         .choice-btn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: translateY(-10px) scale(1.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .choice-btn::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .choice-btn:hover::after {
+            opacity: 0.1;
         }
 
         .result-area {
-            min-height: 200px;
-            background: #f8f9fa;
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 20px;
+            min-height: 250px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 32px;
+            padding: 40px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .result-display {
             display: flex;
             justify-content: space-around;
             align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .player-choice, .computer-choice {
-            text-align: center;
+            margin-bottom: 30px;
         }
 
         .choice-icon {
-            font-size: 80px;
-            margin-bottom: 10px;
-            animation: bounce 0.5s ease;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.2); }
+            font-size: 5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
         }
 
         .choice-label {
-            font-size: 18px;
-            font-weight: bold;
-            color: #667eea;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
         }
 
         .vs {
-            font-size: 40px;
-            font-weight: bold;
-            color: #764ba2;
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 800;
+            opacity: 0.3;
         }
 
         .result-message {
             text-align: center;
-            font-size: 28px;
-            font-weight: bold;
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 15px;
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            font-weight: 800;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 10px;
+            letter-spacing: -0.02em;
         }
 
         .win {
-            background: #d4edda;
-            color: #155724;
+            color: #34C759;
         }
 
         .lose {
-            background: #f8d7da;
-            color: #721c24;
+            color: #FF3B30;
         }
 
         .draw {
-            background: #fff3cd;
-            color: #856404;
+            color: #FFD60A;
         }
 
         .reset-btn {
             width: 100%;
-            padding: 15px;
+            padding: 20px;
             border: none;
-            border-radius: 25px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
+            border: 1px solid var(--card-border);
         }
 
         .reset-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
         }
 
         .instructions {
             text-align: center;
-            color: #666;
-            margin-top: 20px;
-            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 30px;
+            font-size: 0.95rem;
+            line-height: 1.6;
         }
 
         .hidden {
             display: none;
         }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .animate-pop {
+            animation: pop 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 40px 24px;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .choices {
+                gap: 15px;
+            }
+
+            .choice-btn {
+                width: 90px;
+                height: 90px;
+                font-size: 2.5rem;
+            }
+
+            .choice-icon {
+                font-size: 3rem;
+            }
+
+            .result-message {
+                font-size: 1.75rem;
+            }
+        }
     </style>
 </head>
+
 <body>
+    <div class="ambient-bg">
+        <div class="blob"></div>
+    </div>
+
     <div class="container">
-        <button class="back-btn" onclick="location.href='index.html'">← 게임 허브로 돌아가기</button>
-        
-        <h1>✊✋✌️ 가위바위보</h1>
+        <a href="index.html" class="back-btn">
+            <i data-lucide="arrow-left"></i> Back to Hub
+        </a>
+
+        <h1>RPS ELITE</h1>
 
         <div class="score-board">
             <div class="score-item">
-                <div class="score-label">당신</div>
+                <div class="score-label">You</div>
                 <div class="score-value" id="playerScore">0</div>
             </div>
             <div class="score-item">
-                <div class="score-label">무승부</div>
-                <div class="score-value" id="drawScore">0</div>
+                <div class="score-label">Draw</div>
+                <div class="score-value" id="drawScore" style="color: var(--text-secondary);">0</div>
             </div>
             <div class="score-item">
-                <div class="score-label">컴퓨터</div>
+                <div class="score-label">CPU</div>
                 <div class="score-value" id="computerScore">0</div>
             </div>
         </div>
 
         <div class="game-area">
-            <h2 style="margin-bottom: 20px; color: #667eea;">무엇을 선택하시겠습니까?</h2>
+            <h2>Make your move</h2>
             <div class="choices">
-                <button class="choice-btn" onclick="play('rock')">✊</button>
-                <button class="choice-btn" onclick="play('paper')">✋</button>
-                <button class="choice-btn" onclick="play('scissors')">✌️</button>
+                <button class="choice-btn" onclick="play('rock')"><img src="assets/rock.png" alt="Rock"></button>
+                <button class="choice-btn" onclick="play('paper')"><img src="assets/paper.png" alt="Paper"></button>
+                <button class="choice-btn" onclick="play('scissors')"><img src="assets/scissors.png"
+                        alt="Scissors"></button>
             </div>
         </div>
 
         <div class="result-area">
             <div id="initialMessage">
-                <h3 style="text-align: center; color: #667eea; margin-bottom: 15px;">게임 시작!</h3>
-                <p style="text-align: center; color: #666;">위에서 가위, 바위, 보 중 하나를 선택하세요</p>
+                <p style="text-align: center; color: var(--text-secondary); font-size: 1.1rem;">
+                    Waiting for your selection...
+                </p>
             </div>
-            
+
             <div id="resultDisplay" class="hidden">
                 <div class="result-display">
                     <div class="player-choice">
-                        <div class="choice-icon" id="playerIcon">?</div>
-                        <div class="choice-label">당신</div>
+                        <div class="choice-icon" id="playerIcon"><i data-lucide="help-circle"></i></div>
+                        <div class="choice-label">You</div>
                     </div>
                     <div class="vs">VS</div>
                     <div class="computer-choice">
-                        <div class="choice-icon" id="computerIcon">?</div>
-                        <div class="choice-label">컴퓨터</div>
+                        <div class="choice-icon" id="computerIcon"><i data-lucide="help-circle"></i></div>
+                        <div class="choice-label">CPU</div>
                     </div>
                 </div>
                 <div class="result-message" id="resultMessage"></div>
             </div>
         </div>
 
-        <button class="reset-btn" onclick="resetGame()">🔄 점수 초기화</button>
+        <button class="reset-btn" onclick="resetGame()">
+            <i data-lucide="rotate-ccw" style="vertical-align: middle; margin-right: 8px;"></i> RESET SCOREBOARD
+        </button>
 
         <div class="instructions">
-            <p>💡 팁: 가위는 보를 이기고, 보는 바위를 이기고, 바위는 가위를 이깁니다!</p>
+            <p><i data-lucide="lightbulb" style="color: var(--accent-primary); vertical-align: middle;"></i> Hint: Rock
+                breaks Scissors, Scissors cuts Paper, Paper covers Rock.</p>
         </div>
     </div>
 
@@ -277,101 +451,90 @@
         let drawScore = 0;
 
         const choices = {
-            rock: '✊',
-            paper: '✋',
-            scissors: '✌️'
+            rock: 'assets/rock.png',
+            paper: 'assets/paper.png',
+            scissors: 'assets/scissors.png'
         };
 
-        const choiceNames = {
-            rock: '바위',
-            paper: '보',
-            scissors: '가위'
-        };
+        // Initialize Lucide
+        lucide.createIcons();
 
         function play(playerChoice) {
-            // 컴퓨터 선택
             const choices_array = ['rock', 'paper', 'scissors'];
             const computerChoice = choices_array[Math.floor(Math.random() * 3)];
 
-            // 결과 표시 영역 보이기
             document.getElementById('initialMessage').classList.add('hidden');
             document.getElementById('resultDisplay').classList.remove('hidden');
 
-            // 선택 표시
-            document.getElementById('playerIcon').textContent = choices[playerChoice];
-            document.getElementById('computerIcon').textContent = choices[computerChoice];
+            const pIcon = document.getElementById('playerIcon');
+            const cIcon = document.getElementById('computerIcon');
 
-            // 결과 판정
+            pIcon.innerHTML = `<img src="${choices[playerChoice]}" alt="${playerChoice}">`;
+            cIcon.innerHTML = `<img src="${choices[computerChoice]}" alt="${computerChoice}">`;
+
+            // Add animation class
+            [pIcon, cIcon].forEach(el => {
+                el.classList.remove('animate-pop');
+                void el.offsetWidth; // Trigger reflow
+                el.classList.add('animate-pop');
+            });
+
             const result = determineWinner(playerChoice, computerChoice);
-            
-            // 점수 업데이트
+
             if (result === 'win') {
                 playerScore++;
                 document.getElementById('playerScore').textContent = playerScore;
-                showResult('승리! 🎉', 'win');
+                showResult('VICTORY', 'win');
             } else if (result === 'lose') {
                 computerScore++;
                 document.getElementById('computerScore').textContent = computerScore;
-                showResult('패배... 😢', 'lose');
+                showResult('DEFEAT', 'lose');
             } else {
                 drawScore++;
                 document.getElementById('drawScore').textContent = drawScore;
-                showResult('무승부! 🤝', 'draw');
+                showResult('DRAW', 'draw');
             }
-
-            // 애니메이션 효과
-            const icons = document.querySelectorAll('.choice-icon');
-            icons.forEach(icon => {
-                icon.style.animation = 'none';
-                setTimeout(() => {
-                    icon.style.animation = 'bounce 0.5s ease';
-                }, 10);
-            });
         }
 
         function determineWinner(player, computer) {
-            if (player === computer) {
-                return 'draw';
-            }
-
+            if (player === computer) return 'draw';
             if (
                 (player === 'rock' && computer === 'scissors') ||
                 (player === 'paper' && computer === 'rock') ||
                 (player === 'scissors' && computer === 'paper')
-            ) {
-                return 'win';
-            }
-
+            ) return 'win';
             return 'lose';
         }
 
         function showResult(message, className) {
-            const resultMessage = document.getElementById('resultMessage');
-            resultMessage.textContent = message;
-            resultMessage.className = 'result-message ' + className;
+            const resultMsg = document.getElementById('resultMessage');
+            resultMsg.textContent = message;
+            resultMsg.className = 'result-message ' + className + ' animate-pop';
         }
 
         function resetGame() {
-            if (confirm('정말 점수를 초기화하시겠습니까?')) {
+            if (confirm('Reset all scores?')) {
                 playerScore = 0;
                 computerScore = 0;
                 drawScore = 0;
-                
-                document.getElementById('playerScore').textContent = playerScore;
-                document.getElementById('computerScore').textContent = computerScore;
-                document.getElementById('drawScore').textContent = drawScore;
-                
+                updateScores();
                 document.getElementById('initialMessage').classList.remove('hidden');
                 document.getElementById('resultDisplay').classList.add('hidden');
             }
         }
 
-        // 키보드 단축키
+        function updateScores() {
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('computerScore').textContent = computerScore;
+            document.getElementById('drawScore').textContent = drawScore;
+        }
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'r' || e.key === 'R' || e.key === '1') play('rock');
-            if (e.key === 'p' || e.key === 'P' || e.key === '2') play('paper');
-            if (e.key === 's' || e.key === 'S' || e.key === '3') play('scissors');
+            if (e.key === '1') play('rock');
+            if (e.key === '2') play('paper');
+            if (e.key === '3') play('scissors');
         });
     </script>
 </body>
+
 </html>
